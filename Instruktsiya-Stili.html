@@ -1,0 +1,143 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Инструкция: свои стили для рандомайзера</title>
+<style>
+:root{--bg:#fff;--fg:#1b1d24;--p2:#eef0f6;--bd:#cfd3df}
+@media(prefers-color-scheme:dark){:root{--bg:#12141a;--fg:#e8eaf2;--p2:#232634;--bd:#3a3f52}}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif;margin:0;padding:16px;max-width:820px;margin-inline:auto}
+h1{font-size:22px}h4{font-size:17px;margin:20px 0 4px}code,pre{background:var(--p2);border-radius:6px;padding:1px 5px;font-size:14px}
+pre{padding:10px;overflow:auto;white-space:pre-wrap}table{border-collapse:collapse;width:100%;margin:8px 0;font-size:14px}td,th{border:1px solid var(--bd);padding:5px 7px;text-align:left;vertical-align:top}li{margin:4px 0}
+</style></head><body>
+<h1>🎨 Свои стили для рандомайзера: инструкция</h1>
+<p>Эта инструкция есть и внутри приложения: вкладка «Рандом», карточка «Мои стили», раскрывающийся раздел «Подробная инструкция». Готовый пример лежит в файле <code>primer-stil.json</code>.</p>
+
+<h4>Что это</h4>
+<p><b>Стиль</b> — это шаблон, по которому рандомайзер сочиняет песню: темп, лад, аккорды, рисунок барабанов и баса, инструменты. Свой стиль ты описываешь текстом в формате JSON и добавляешь в приложение без пересборки APK. После добавления он появляется в списке «Стиль» в 🎲 Рандом, и его можно выбрать для песни любой длины.</p>
+
+<h4>Быстрый путь за 4 шага</h4>
+<ol>
+<li>Открой вкладку <b>🎲 Рандом</b>, карточка <b>🎨 Мои стили</b>.</li>
+<li>Нажми <b>«Вставить пример»</b>: в поле появится готовый текст с двумя стилями.</li>
+<li>Поменяй в нём только значения (числа и слова в кавычках), не трогая кавычки, запятые и скобки.</li>
+<li>Нажми <b>«Проверить и добавить»</b>. Если ты где-то ошибся, приложение напишет, в каком стиле и в каком поле, и ничего не добавит. Исправь и нажми снова.</li>
+</ol>
+<p>Готовый файл можно и загрузить: кнопка <b>«Загрузить файл»</b> принимает <code>.json</code>. Стиль из такого файла проверяется так же.</p>
+
+<h4>Главные правила JSON (почему чаще всего ошибаются)</h4>
+<ul>
+<li>Слова и названия — в <b>двойных прямых кавычках</b> <code>"так"</code>. Не <code>'одинарные'</code>, не <code>«ёлочки»</code>. (Если «умные» кавычки из Word или мессенджера попадутся, приложение само заменит их и скажет об этом.)</li>
+<li>Числа — <b>без кавычек</b>: <code>"leadChance": 0.8</code>. Дробное число через <b>точку</b>, не через запятую.</li>
+<li>Между полями — <b>запятая</b>. После последнего поля в { } или [ ] запятая не нужна (но если оставишь, приложение уберёт).</li>
+<li>Списки — в <b>квадратных скобках</b> <code>["a", "b"]</code>, наборы полей — в <b>фигурных</b> <code>{ ... }</code>. Скобки должны закрываться.</li>
+<li>Редактируй текст в этом поле или в простом текстовом редакторе, не в Word.</li>
+<li>Строки, начинающиеся с <code>//</code>, приложение игнорирует: можно писать себе заметки.</li>
+</ul>
+
+<h4>Все поля стиля</h4>
+<p>Обязательное только <code>name</code>. Всё остальное можно не писать: возьмётся значение по умолчанию.</p>
+<table>
+<tr><th>Поле</th><th>Что делает</th><th>Допустимо</th><th>Пример</th></tr>
+<tr><td><code>name</code></td><td>Название в списке</td><td>до 30 символов</td><td><code>"name": "Мой трэп"</code></td></tr>
+<tr><td><code>id</code></td><td>Служебное имя. Если стиль с таким id уже есть, он заменится новым. Можно не писать</td><td>латиница, цифры, _ -, до 24 символов</td><td><code>"id": "my-trap"</code></td></tr>
+<tr><td><code>bpm</code></td><td>Диапазон темпа: случайно между двумя числами</td><td>два числа от 30 до 300, первое не больше второго</td><td><code>"bpm": [130, 150]</code></td></tr>
+<tr><td><code>swing</code></td><td>«Качание» ритма</td><td>два числа от 0 до 0.5</td><td><code>"swing": [0, 0.1]</code></td></tr>
+<tr><td><code>modes</code></td><td>Лады, из них выбирается случайный</td><td><code>major</code>, <code>minor</code>, <code>dorian</code>, <code>mixolydian</code>, <code>phrygian</code></td><td><code>"modes": ["minor","dorian"]</code></td></tr>
+<tr><td><code>progressions</code></td><td>Последовательности аккордов, по одной в строке</td><td>римские цифры I–VII или числа 1–7 через пробел (до 16 аккордов)</td><td><code>"progressions": ["i VI III VII", "1 4 5 1"]</code></td></tr>
+<tr><td><code>drums</code></td><td>Ударные</td><td><code>"none"</code> (без ударных), заготовка <code>pop rock boombap four lofi dnb</code>, или <code>{"grid": {...}}</code></td><td><code>"drums": "four"</code></td></tr>
+<tr><td><code>bass</code></td><td>Готовые рисунки баса (выбирается случайный)</td><td><code>eighth root sync offbeat sub reese pedal</code></td><td><code>"bass": ["root","sync"]</code></td></tr>
+<tr><td><code>bassGrid</code></td><td>Свои рисунки баса по 16 шагов</td><td>строки по 16 символов</td><td><code>"bassGrid": ["x...x...x...x..."]</code></td></tr>
+<tr><td><code>chords</code></td><td>Как играть аккорды: <code>pad</code> — длинные, <code>stab</code> — короткие удары, <code>arp</code> — по нотам</td><td>список из этих трёх слов</td><td><code>"chords": ["pad","stab"]</code></td></tr>
+<tr><td><code>leadChance</code></td><td>Вероятность, что в песне будет мелодия</td><td>число от 0 до 1</td><td><code>"leadChance": 0.8</code></td></tr>
+<tr><td><code>arpChance</code></td><td>Вероятность арпеджио</td><td>число от 0 до 1</td><td><code>"arpChance": 0.3</code></td></tr>
+<tr><td><code>instruments</code></td><td>Какие инструменты брать для ролей <code>chords bass lead arp extra</code>. Для каждой роли выбирается случайный из списка</td><td>названия из таблицы ниже</td><td><code>"instruments": {"bass": ["sub808"]}</code></td></tr>
+</table>
+
+<h4>Свои ударные: сетка из 16 шагов</h4>
+<p>Один такт делится на 16 шагов (шестнадцатых). Для каждого барабана пишется строка ровно из 16 символов:</p>
+<ul>
+<li><code>x</code> — обычный удар, <code>X</code> — сильный, <code>o</code> — тихий, <code>.</code> (или <code>-</code>) — пауза.</li>
+<li>Шаги идут слева направо: 1-й шаг — начало такта, 5-й, 9-й, 13-й — доли.</li>
+</ul>
+<pre>"drums": {
+  "grid": {
+    "kick":  "X...x...X...x...",
+    "snare": "....X.......X...",
+    "hat":   "x.x.x.x.x.x.x.x."
+  }
+}</pre>
+<p>Названия барабанов:</p>
+<table><tr><th>Ключ</th><th>Звук</th></tr><tr><td><code>kick</code></td><td>Бочка</td></tr><tr><td><code>kick808</code></td><td>Бочка 808</td></tr><tr><td><code>snare</code></td><td>Малый</td></tr><tr><td><code>clap</code></td><td>Хлопок</td></tr><tr><td><code>rim</code></td><td>Рим</td></tr><tr><td><code>hat</code></td><td>Хэт закр.</td></tr><tr><td><code>openhat</code></td><td>Хэт откр.</td></tr><tr><td><code>tomlow</code></td><td>Том низк.</td></tr><tr><td><code>tommid</code></td><td>Том сред.</td></tr><tr><td><code>tomhigh</code></td><td>Том выс.</td></tr><tr><td><code>ride</code></td><td>Райд</td></tr><tr><td><code>crash</code></td><td>Крэш</td></tr><tr><td><code>cowbell</code></td><td>Ковбелл</td></tr><tr><td><code>shaker</code></td><td>Шейкер</td></tr><tr><td><code>tambourine</code></td><td>Бубен</td></tr><tr><td><code>snare2</code></td><td>Малый 2</td></tr></table>
+<p>Если указан <code>grid</code>, он главнее заготовки. Рандомайзер добавит к рисунку небольшие вариации и переходы.</p>
+
+<h4>Свой бас: <code>bassGrid</code></h4>
+<p>Тоже 16 символов на такт. Допустимые символы: <code>x</code> или <code>1</code> — нота основного тона аккорда, <code>5</code> — квинта, <code>8</code> — октавой выше, <code>.</code> — пауза. Нота звучит до следующей ноты. Можно дать несколько рисунков, выберется случайный.</p>
+<pre>"bassGrid": ["x.....x...x.....", "x...x.....8.5..."]</pre>
+
+<h4>Аккорды: римские цифры</h4>
+<p>Цифра — номер ступени лада, на которой строится аккорд. Для <code>"i VI III VII"</code> в миноре (допустим, ля минор) получатся аккорды: Am, F, C, G. Регистр не важен: <code>i</code> и <code>I</code> — одно и то же (1-я ступень). Вместо римских можно писать <code>1 6 3 7</code>. Аккорды по тактам повторяются по кругу.</p>
+
+<h4>Инструменты</h4>
+<table><tr><th>Ключ</th><th>Звук</th></tr><tr><td><code>synth</code></td><td>Синтезатор</td></tr><tr><td><code>piano</code></td><td>Пианино</td></tr><tr><td><code>epiano</code></td><td>Электропиано</td></tr><tr><td><code>organ</code></td><td>Орган</td></tr><tr><td><code>bass</code></td><td>Бас</td></tr><tr><td><code>sub808</code></td><td>808 бас</td></tr><tr><td><code>pluck</code></td><td>Щипок</td></tr><tr><td><code>strings</code></td><td>Струнные</td></tr><tr><td><code>pad</code></td><td>Пэд</td></tr><tr><td><code>flute</code></td><td>Флейта</td></tr><tr><td><code>brass</code></td><td>Медные</td></tr><tr><td><code>choir</code></td><td>Хор</td></tr><tr><td><code>bell</code></td><td>Колокол</td></tr><tr><td><code>marimba</code></td><td>Маримба</td></tr><tr><td><code>chip</code></td><td>8-бит</td></tr></table>
+
+<h4>Как читать сообщения об ошибках</h4>
+<p>Каждое сообщение устроено так: <b>Стиль №2 «Название», поле "bpm": что не так и как надо</b>. Номер — по порядку в файле. Если написано «Это не корректный JSON (строка 7, около: …)», смотри эту строку и пару строк выше: чаще всего там не хватает запятой или кавычки. Предупреждения (жёлтые) не мешают добавлению: они сообщают, что приложение что-то исправило или пропустило, например неизвестное поле из-за опечатки.</p>
+
+<h4>Как поделиться стилем</h4>
+<p>Кнопка <b>⬇</b> рядом со стилем сохраняет его в файл <code>.json</code>. Отправь этот файл другу: он загрузит его кнопкой «Загрузить файл». Кнопка <b>🗑</b> удаляет стиль. Стили хранятся в памяти приложения на этом телефоне; если очистить данные приложения, они пропадут, поэтому важные стили сохраняй файлом.</p>
+
+<h4>Чек-лист перед «Проверить и добавить»</h4>
+<ol>
+<li>Все кавычки прямые двойные <code>"</code>.</li>
+<li>Между полями есть запятые.</li>
+<li>Скобки <code>{ }</code> и <code>[ ]</code> закрыты и совпадают по количеству.</li>
+<li>Числа без кавычек, дробные через точку.</li>
+<li>Строки в сетках — ровно по 16 символов.</li>
+<li>Названия лада, барабанов и инструментов написаны точно как в таблицах (маленькими латинскими буквами).</li>
+</ol>
+<h4>Полный пример (тот же, что в файле primer-stil.json)</h4>
+<pre>{
+  "format": "muzyka-style",
+  "version": 1,
+  "styles": [
+    {
+      "name": "Мой трэп",
+      "bpm": [130, 150],
+      "swing": [0, 0.1],
+      "modes": ["minor", "phrygian"],
+      "progressions": ["i VI III VII", "i iv VII VI", "i i VI VII"],
+      "drums": {
+        "grid": {
+          "kick":     "X.....x...x.....",
+          "snare":    "........X.......",
+          "hat":      "x.x.x.x.x.x.x.xo",
+          "openhat":  "......o.......o."
+        }
+      },
+      "bassGrid": ["x.....x...x.....", "x...x.....x.5..."],
+      "chords": ["pad", "stab"],
+      "leadChance": 0.8,
+      "arpChance": 0.3,
+      "instruments": {
+        "chords": ["epiano", "pad"],
+        "bass": ["sub808"],
+        "lead": ["bell", "pluck"],
+        "arp": ["pluck", "marimba"],
+        "extra": ["pad", "choir"]
+      }
+    },
+    {
+      "name": "Ночной эмбиент",
+      "bpm": [60, 75],
+      "modes": ["dorian", "minor"],
+      "progressions": ["i VII VI VII", "i iv i v"],
+      "drums": "none",
+      "bass": ["pedal"],
+      "chords": ["pad"],
+      "leadChance": 0.5,
+      "instruments": {
+        "chords": ["pad", "strings"],
+        "lead": ["flute", "bell"]
+      }
+    }
+  ]
+}
+</pre>
+</body></html>

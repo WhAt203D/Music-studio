@@ -1,0 +1,143 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Guide: your own randomizer styles</title>
+<style>
+:root{--bg:#fff;--fg:#1b1d24;--p2:#eef0f6;--bd:#cfd3df}
+@media(prefers-color-scheme:dark){:root{--bg:#12141a;--fg:#e8eaf2;--p2:#232634;--bd:#3a3f52}}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif;margin:0;padding:16px;max-width:820px;margin-inline:auto}
+h1{font-size:22px}h4{font-size:17px;margin:20px 0 4px}code,pre{background:var(--p2);border-radius:6px;padding:1px 5px;font-size:14px}
+pre{padding:10px;overflow:auto;white-space:pre-wrap}table{border-collapse:collapse;width:100%;margin:8px 0;font-size:14px}td,th{border:1px solid var(--bd);padding:5px 7px;text-align:left;vertical-align:top}li{margin:4px 0}
+</style></head><body>
+<h1>🎨 Your own randomizer styles: guide</h1>
+<p>This guide is also inside the app: “Random” tab, “My styles” card, “Detailed instructions” section. A ready example is at the bottom of this page.</p>
+
+<h4>What it is</h4>
+<p>A <b>style</b> is a template the randomizer uses to compose a song: tempo, scale, chords, drum and bass patterns, instruments. You describe your style as JSON text and add it to the app without rebuilding it. It then appears in the “Style” list in 🎲 Random and can be used for a song of any length.</p>
+
+<h4>Quick start in 4 steps</h4>
+<ol>
+<li>Open the <b>🎲 Random</b> tab, card <b>🎨 My styles</b>.</li>
+<li>Press <b>“Insert example”</b>: a ready text with two styles appears in the field.</li>
+<li>Change only the values (numbers and words in quotes), leaving quotes, commas and brackets alone.</li>
+<li>Press <b>“Check and add”</b>. If there is a mistake, the app says in which style and field, and adds nothing. Fix it and press again.</li>
+</ol>
+<p>You can also load a ready file: the <b>“Load file”</b> button accepts <code>.json</code>. It is checked the same way.</p>
+
+<h4>Main JSON rules (the usual mistakes)</h4>
+<ul>
+<li>Words and names go in <b>straight double quotes</b> <code>"like this"</code>. Not <code>'single'</code>, not <code>«angled»</code>. (“Smart” quotes from Word or a messenger are replaced automatically, and the app tells you.)</li>
+<li>Numbers have <b>no quotes</b>: <code>"leadChance": 0.8</code>. Decimals use a <b>dot</b>, not a comma.</li>
+<li>Fields are separated by a <b>comma</b>. No comma is needed after the last field in { } or [ ] (if you leave one, the app removes it).</li>
+<li>Lists go in <b>square brackets</b> <code>["a", "b"]</code>, sets of fields in <b>curly braces</b> <code>{ ... }</code>. Every bracket must be closed.</li>
+<li>Edit the text in this field or a plain text editor, not in Word.</li>
+<li>Lines starting with <code>//</code> are ignored: use them for notes.</li>
+</ul>
+
+<h4>All style fields</h4>
+<p>Only <code>name</code> is required. Anything else can be left out: a default is used.</p>
+<table>
+<tr><th>Field</th><th>What it does</th><th>Allowed</th><th>Example</th></tr>
+<tr><td><code>name</code></td><td>Name in the list</td><td>up to 30 characters</td><td><code>"name": "My trap"</code></td></tr>
+<tr><td><code>id</code></td><td>Internal name. A style with the same id is replaced. Optional</td><td>Latin letters, digits, _ -, up to 24 characters</td><td><code>"id": "my-trap"</code></td></tr>
+<tr><td><code>bpm</code></td><td>Tempo range: random between two numbers</td><td>two numbers from 30 to 300, first not larger than second</td><td><code>"bpm": [130, 150]</code></td></tr>
+<tr><td><code>swing</code></td><td>Rhythm swing</td><td>two numbers from 0 to 0.5</td><td><code>"swing": [0, 0.1]</code></td></tr>
+<tr><td><code>modes</code></td><td>Scales, one is picked at random</td><td><code>major</code>, <code>minor</code>, <code>dorian</code>, <code>mixolydian</code>, <code>phrygian</code></td><td><code>"modes": ["minor","dorian"]</code></td></tr>
+<tr><td><code>progressions</code></td><td>Chord progressions, one per string</td><td>Roman numerals I–VII or numbers 1–7 separated by spaces (up to 16 chords)</td><td><code>"progressions": ["i VI III VII", "1 4 5 1"]</code></td></tr>
+<tr><td><code>drums</code></td><td>Drums</td><td><code>"none"</code> (no drums), a preset <code>pop rock boombap four lofi dnb</code>, or <code>{"grid": {...}}</code></td><td><code>"drums": "four"</code></td></tr>
+<tr><td><code>bass</code></td><td>Ready bass patterns (picked at random)</td><td><code>eighth root sync offbeat sub reese pedal</code></td><td><code>"bass": ["root","sync"]</code></td></tr>
+<tr><td><code>bassGrid</code></td><td>Your own 16-step bass patterns</td><td>16-character strings</td><td><code>"bassGrid": ["x...x...x...x..."]</code></td></tr>
+<tr><td><code>chords</code></td><td>How to play chords: <code>pad</code> long, <code>stab</code> short hits, <code>arp</code> note by note</td><td>a list of these three words</td><td><code>"chords": ["pad","stab"]</code></td></tr>
+<tr><td><code>leadChance</code></td><td>Chance that the song has a melody</td><td>a number from 0 to 1</td><td><code>"leadChance": 0.8</code></td></tr>
+<tr><td><code>arpChance</code></td><td>Chance of an arpeggio</td><td>a number from 0 to 1</td><td><code>"arpChance": 0.3</code></td></tr>
+<tr><td><code>instruments</code></td><td>Instruments for the roles <code>chords bass lead arp extra</code>. One is picked at random for each role</td><td>names from the table below</td><td><code>"instruments": {"bass": ["sub808"]}</code></td></tr>
+</table>
+
+<h4>Your own drums: a 16-step grid</h4>
+<p>One bar is split into 16 steps (sixteenths). Each drum gets a string of exactly 16 characters:</p>
+<ul>
+<li><code>x</code> normal hit, <code>X</code> strong, <code>o</code> quiet, <code>.</code> (or <code>-</code>) rest.</li>
+<li>Steps go left to right: step 1 starts the bar; 5, 9, 13 are beats.</li>
+</ul>
+<pre>"drums": {
+  "grid": {
+    "kick":  "X...x...X...x...",
+    "snare": "....X.......X...",
+    "hat":   "x.x.x.x.x.x.x.x."
+  }
+}</pre>
+<p>Drum names:</p>
+<table><tr><th>Key</th><th>Sound</th></tr><tr><td><code>kick</code></td><td>Kick</td></tr><tr><td><code>kick808</code></td><td>808 Kick</td></tr><tr><td><code>snare</code></td><td>Snare</td></tr><tr><td><code>clap</code></td><td>Clap</td></tr><tr><td><code>rim</code></td><td>Rim</td></tr><tr><td><code>hat</code></td><td>Closed hat</td></tr><tr><td><code>openhat</code></td><td>Open hat</td></tr><tr><td><code>tomlow</code></td><td>Low tom</td></tr><tr><td><code>tommid</code></td><td>Mid tom</td></tr><tr><td><code>tomhigh</code></td><td>High tom</td></tr><tr><td><code>ride</code></td><td>Ride</td></tr><tr><td><code>crash</code></td><td>Crash</td></tr><tr><td><code>cowbell</code></td><td>Cowbell</td></tr><tr><td><code>shaker</code></td><td>Shaker</td></tr><tr><td><code>tambourine</code></td><td>Tambourine</td></tr><tr><td><code>snare2</code></td><td>Snare 2</td></tr></table>
+<p>If <code>grid</code> is given, it overrides the preset. The randomizer adds small variations and fills.</p>
+
+<h4>Your own bass: <code>bassGrid</code></h4>
+<p>Also 16 characters per bar. Allowed: <code>x</code> or <code>1</code> the chord root, <code>5</code> the fifth, <code>8</code> an octave up, <code>.</code> a rest. A note sounds until the next one. You may give several patterns, one is picked at random.</p>
+<pre>"bassGrid": ["x.....x...x.....", "x...x.....8.5..."]</pre>
+
+<h4>Chords: Roman numerals</h4>
+<p>A numeral is the scale degree the chord is built on. For <code>"i VI III VII"</code> in a minor key (say, A minor) the chords are Am, F, C, G. Case does not matter: <code>i</code> and <code>I</code> are the same (degree 1). You can write <code>1 6 3 7</code> instead. Chords repeat bar by bar.</p>
+
+<h4>Instruments</h4>
+<table><tr><th>Key</th><th>Sound</th></tr><tr><td><code>synth</code></td><td>Synthesizer</td></tr><tr><td><code>piano</code></td><td>Piano</td></tr><tr><td><code>epiano</code></td><td>Electric piano</td></tr><tr><td><code>organ</code></td><td>Organ</td></tr><tr><td><code>bass</code></td><td>Bass</td></tr><tr><td><code>sub808</code></td><td>808 bass</td></tr><tr><td><code>pluck</code></td><td>Pluck</td></tr><tr><td><code>strings</code></td><td>Strings</td></tr><tr><td><code>pad</code></td><td>Pad</td></tr><tr><td><code>flute</code></td><td>Flute</td></tr><tr><td><code>brass</code></td><td>Brass</td></tr><tr><td><code>choir</code></td><td>Choir</td></tr><tr><td><code>bell</code></td><td>Bell</td></tr><tr><td><code>marimba</code></td><td>Marimba</td></tr><tr><td><code>chip</code></td><td>8-bit</td></tr></table>
+
+<h4>How to read error messages</h4>
+<p>Each message looks like this: <b>Style no.2 “Name”, field "bpm": what is wrong and how it should be</b>. The number is the order in the file. If it says “This is not valid JSON (line 7, near: …)”, look at that line and a couple above: usually a comma or quote is missing. Warnings (yellow) do not block adding: they say the app fixed or skipped something, such as an unknown field caused by a typo.</p>
+
+<h4>How to share a style</h4>
+<p>The <b>⬇</b> button next to a style saves it to a <code>.json</code> file. Send it to a friend: they load it with “Load file”. The <b>🗑</b> button deletes a style. Styles are stored in the app on this device; clearing app data removes them, so save important ones to files.</p>
+
+<h4>Checklist before “Check and add”</h4>
+<ol>
+<li>All quotes are straight double <code>"</code>.</li>
+<li>There are commas between fields.</li>
+<li><code>{ }</code> and <code>[ ]</code> brackets are closed and matched.</li>
+<li>Numbers have no quotes, decimals use a dot.</li>
+<li>Grid strings are exactly 16 characters.</li>
+<li>Scale, drum and instrument names match the tables exactly (lowercase Latin).</li>
+</ol>
+<h4>Full example</h4>
+<pre>{
+  "format": "muzyka-style",
+  "version": 1,
+  "styles": [
+    {
+      "name": "My trap",
+      "bpm": [130, 150],
+      "swing": [0, 0.1],
+      "modes": ["minor", "phrygian"],
+      "progressions": ["i VI III VII", "i iv VII VI", "i i VI VII"],
+      "drums": {
+        "grid": {
+          "kick":     "X.....x...x.....",
+          "snare":    "........X.......",
+          "hat":      "x.x.x.x.x.x.x.xo",
+          "openhat":  "......o.......o."
+        }
+      },
+      "bassGrid": ["x.....x...x.....", "x...x.....x.5..."],
+      "chords": ["pad", "stab"],
+      "leadChance": 0.8,
+      "arpChance": 0.3,
+      "instruments": {
+        "chords": ["epiano", "pad"],
+        "bass": ["sub808"],
+        "lead": ["bell", "pluck"],
+        "arp": ["pluck", "marimba"],
+        "extra": ["pad", "choir"]
+      }
+    },
+    {
+      "name": "Night ambient",
+      "bpm": [60, 75],
+      "modes": ["dorian", "minor"],
+      "progressions": ["i VII VI VII", "i iv i v"],
+      "drums": "none",
+      "bass": ["pedal"],
+      "chords": ["pad"],
+      "leadChance": 0.5,
+      "instruments": {
+        "chords": ["pad", "strings"],
+        "lead": ["flute", "bell"]
+      }
+    }
+  ]
+}
+</pre>
+</body></html>
